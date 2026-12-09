@@ -258,3 +258,26 @@ transition: opacity 1.5s ease-out;
     -webkit-text-fill-color: transparent;
   }
 }
+body {
+  background: #f7ecda url("assets/paper.webp") repeat;
+}
+
+.stage,
+.pages {
+  background: transparent;
+}
+@supports (height: 100dvh) {
+  .stage {
+    height: 100dvh;
+  }
+
+  .intro {
+    height: calc(100dvh + 95svh);
+  }
+}
+
+@media (max-width: 600px) {
+  .mast {
+    top: max(9%, calc(env(safe-area-inset-top, 0px) + 1rem));
+  }
+}

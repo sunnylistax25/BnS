@@ -1,0 +1,24 @@
+@media (max-width: 767px), (max-width: 1000px) and (hover: none) and (pointer: coarse) {
+  @supports (height: 100dvh) {
+    .stage {
+      height: 100dvh;
+    }
+
+    .intro {
+      height: calc(100dvh + 95svh);
+    }
+  }
+
+  /* Center the wider flaps without changing the hinges used by app.js. */
+  .envelope > .flap.top,
+  .envelope > .flap.bottom {
+    left: -36%;
+    right: auto;
+    width: 172%;
+    max-width: none;
+  }
+
+  .mast {
+    top: max(9%, calc(env(safe-area-inset-top, 0px) + 1rem));
+  }
+}

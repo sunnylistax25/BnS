@@ -20,7 +20,13 @@ const formatted = options => date.toLocaleString('en-US', { ...options, timeZone
 const pair = c.shortNames.join(' & ');
 document.title = pair + ' · Wedding invitation';
 $('.embossed-art > img').alt = c.names.join(' and ');
-all('.pair').forEach(el => { el.textContent = pair; });
+all('.pair').forEach(el => {
+  el.innerHTML = `
+    <span class="groom-name">${c.shortNames[0]}</span>
+    <span class="name-ampersand">&amp;</span>
+    <span class="bride-name">${c.shortNames[1]}</span>
+  `;
+});
 all('.place').forEach(el => { el.textContent = c.venue; });
 const weddingDateParts = {
   weekday: formatted({ weekday: 'long' }),
@@ -58,6 +64,7 @@ function paint() {
   const remaining = cardPosition() - window.scrollY;
   const p = remaining <= 1 ? 1 : clamp(-intro.getBoundingClientRect().top / Math.max(1, openDistance()));
   const fullyOpen = p >= 1;
+  cardText.inert = !fullyOpen;
   const fold = clamp((p - .07) / .75);
   const side = clamp((p - .22) / .76);
   const transforms = [

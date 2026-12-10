@@ -6,5 +6,5 @@ window.invitation = {
   date: "2027-01-30T11:00:00+05:30",
   timeZone: "Asia/Kolkata",
   venue: "Venue:",
-  location: "St. Adai’s Jacobite Syrian Christian Church, Nalunnakkal"
+  location: "St. Adai’s Jacobite Syrian Orthodox Church, Nalunnakkal"
 };

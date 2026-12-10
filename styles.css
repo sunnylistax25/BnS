@@ -335,7 +335,7 @@ button:focus-visible {
     ". year .";
   align-items: center;
   gap: .12em .5em;
-  width: 100%;
+  width: 94%;
   max-width: 100%;
   margin: .45em auto 0;
   font: 700 clamp(.69rem, 3.35vw, 1.8rem)/1.25 "Lora", Georgia, serif;
@@ -343,7 +343,7 @@ button:focus-visible {
   letter-spacing: .04em;
   text-transform: uppercase;
   text-align: center;
-  transform: translateY(0px); /* Vertical date positioning */
+  transform: translateY(8px); /* Vertical date positioning */
 }
 
 .date-month { grid-area: month; }
@@ -377,7 +377,7 @@ button:focus-visible {
 .venue-qr {
   display: grid;
   place-items: center;
-  width: 120px; /* QR code size */
+  width: 110px; /* QR code size */
   max-width: 100%;
   aspect-ratio: 1;
   background: url("assets/paper.webp") repeat;

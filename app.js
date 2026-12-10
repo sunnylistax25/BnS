@@ -4,7 +4,7 @@ history.scrollRestoration = 'manual';
 const c = window.invitation;
 
 // Timing controls (milliseconds)
-const cardPauseMs = 6000;
+const cardPauseMs = 10000;
 const venueRollMs = 2400;
 const manualUnfoldMs = 2400;
 const autoUnfoldMs = 1800;
@@ -93,10 +93,6 @@ addEventListener('scroll', schedule, { passive: true });
 addEventListener('resize', schedule);
 addEventListener('load', schedule);
 reduced.addEventListener('change', schedule);
-let opening = false;
-let autoOpenTimer;
-let venueScrollTimer;
-let venueScrollHandled = false;
 
 // 3. Responsive venue fit
 const venueSection = $('.ceremony');
@@ -156,157 +152,284 @@ if (venueArch) {
   }
 }
 
-// 4. Automatic movement to the venue
-function rollToVenue() {
-  fitVenueToScreen();
-  const from = window.scrollY;
-  const destination = () => {
-    const page = document.scrollingElement || document.documentElement;
-    const venueTop = window.scrollY + venueSection.getBoundingClientRect().top;
-    return Math.max(0, Math.min(venueTop, page.scrollHeight - page.clientHeight));
-  };
+// 4. Invitation progress controls and pausable playback
+const glow = seal.querySelector('.seal-flower');
+const controls = document.createElement('nav');
+controls.className = 'inv-progress';
+controls.setAttribute('aria-label', 'Invitation playback and navigation');
+controls.innerHTML = `
+  <div class="inv-progress-track" role="group" aria-label="Invitation pages">
+    <button type="button" class="inv-step" data-page="0" aria-label="Page 1: Envelope"><span></span></button>
+    <button type="button" class="inv-step" data-page="1" aria-label="Page 2: Invitation"><span></span></button>
+    <button type="button" class="inv-step" data-page="2" aria-label="Page 3: Wedding details"><span></span></button>
+  </div>
+  <button type="button" class="inv-play" aria-label="Pause automatic playback">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path class="inv-pause-icon" d="M7 4.5v11M13 4.5v11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="inv-play-icon" d="M7 4.5 15 10 7 15.5Z" fill="currentColor"/><path class="inv-replay-icon" d="M4 6v5h5M4.5 10a6 6 0 1 1 1.4 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button type="button" class="inv-next" aria-label="Go to the next page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 7 7 7-7M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+`;
+document.body.append(controls);
 
-  if (reduced.matches) {
-    window.scrollTo({ top: destination(), behavior: 'instant' });
-    return;
-  }
+const steps = [...controls.querySelectorAll('.inv-step')];
+const playButton = controls.querySelector('.inv-play');
+const nextButton = controls.querySelector('.inv-next');
 
-  let frame;
-  let startedAt;
-  const inputEvents = ['wheel', 'touchstart', 'keydown'];
-
-  function stopRoll() {
-    if (frame !== undefined) cancelAnimationFrame(frame);
-    inputEvents.forEach(type => window.removeEventListener(type, stopRoll));
-  }
-
-  function step(now) {
-    startedAt ??= now;
-    const progress = clamp((now - startedAt) / venueRollMs);
-    // A gradual acceleration followed by an equally gradual deceleration.
-    const eased = (1 - Math.cos(Math.PI * progress)) / 2;
-    if (progress === 1) fitVenueToScreen();
-    const top = from + (destination() - from) * eased;
-
-    window.scrollTo({ top, behavior: 'instant' });
-
-    if (progress < 1) {
-      frame = requestAnimationFrame(step);
-    } else {
-      stopRoll();
-    }
-  }
-
-  inputEvents.forEach(type => window.addEventListener(type, stopRoll, { passive: true }));
-  frame = requestAnimationFrame(step);
+function venueDestination() {
+  const page = document.scrollingElement || document.documentElement;
+  const venueTop = window.scrollY + venueSection.getBoundingClientRect().top;
+  return Math.max(0, Math.min(venueTop, page.scrollHeight - page.clientHeight));
 }
 
-
-function checkVenueScroll() {
-  if (opening || venueScrollHandled || !venueSection) return;
-
-  // The invitation is fully visible at the end of the envelope's scroll range.
-  const cardIsFullyOpen = Math.abs(window.scrollY - cardPosition()) <= 10;
-
-  if (!cardIsFullyOpen) {
-    // Let guests who scroll away continue browsing at their own pace.
-    if (venueScrollTimer !== undefined) {
-      window.clearTimeout(venueScrollTimer);
-      venueScrollTimer = undefined;
-      venueScrollHandled = true;
-    }
-    return;
-  }
-
-  if (venueScrollTimer !== undefined) return;
-
-  venueScrollTimer = window.setTimeout(() => {
-    venueScrollTimer = undefined;
-    venueScrollHandled = true;
-
-    if (Math.abs(window.scrollY - cardPosition()) <= 10) {
-      rollToVenue();
-    }
-  }, cardPauseMs);
+function pageDestination(index) {
+  return index === 0 ? 0 : index === 1 ? cardPosition() : venueDestination();
 }
 
-addEventListener('scroll', checkVenueScroll, { passive: true });
-
-
-// 5. Wax seal glow and timed envelope opening
-function unfoldEnvelope(duration) {
-  const from = window.scrollY;
-
-  if (reduced.matches) {
-    window.scrollTo({ top: cardPosition(), behavior: 'instant' });
-    paint();
-    return Promise.resolve();
-  }
-
-  return new Promise(resolve => {
-    let startedAt;
-    function unfold(now) {
-      startedAt ??= now;
-      const progress = clamp((now - startedAt) / duration);
-      const eased = progress * progress * (3 - 2 * progress);
-      // The visible viewport can change while mobile browser bars move.
-      const to = cardPosition();
-      window.scrollTo({ top: from + (to - from) * eased, behavior: 'instant' });
-      if (progress < 1) {
-        requestAnimationFrame(unfold);
-      } else {
-        // Settle on the live card position on the next rendered frame.
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: cardPosition(), behavior: 'instant' });
-          paint();
-          resolve();
-        });
-      }
-    }
-    requestAnimationFrame(unfold);
-  });
+function currentPage() {
+  const y = window.scrollY;
+  const cardY = cardPosition();
+  const venueY = venueDestination();
+  if (venueY > cardY && y >= venueY - 8) return 2;
+  if (y >= cardY - 10) return 1;
+  return 0;
 }
 
-async function openCard(unfoldMs) {
-  window.clearTimeout(autoOpenTimer);
-  if (opening || window.scrollY >= cardPosition() - 1) return;
+const waitDuration = () => reduced.matches ? reducedAutoOpenDelayMs : autoOpenDelayMs;
+const glowDuration = () => reduced.matches ? reducedGlowMs : glowMs;
+const motionDuration = ms => reduced.matches ? 0 : ms;
 
-  opening = true;
-  const startingScroll = window.scrollY;
-  const glow = seal.querySelector('.seal-flower');
-  const light = glow?.animate([
-    { opacity: 0, offset: 0 },
-    { opacity: .55, offset: .52 },
-    { opacity: 1, offset: .86 },
-    { opacity: 1, offset: 1 }
-  ], {
-    duration: reduced.matches ? reducedGlowMs : glowMs,
-    easing: 'ease-in-out',
-    fill: 'forwards'
+let phase = { name: 'cover-wait', elapsed: 0, duration: waitDuration(), from: 0 };
+let playing = true;
+let ready = false;
+let frameId = null;
+let lastTime = null;
+let interacted = false;
+
+function setPhase(name, duration = 0, extra = {}) {
+  phase = { name, elapsed: 0, duration, from: window.scrollY, ...extra };
+}
+
+function clearGlow() {
+  if (glow) glow.style.opacity = '';
+  seal.classList.remove('lit');
+}
+
+function scrollImmediately(top) {
+  window.scrollTo({ top, behavior: 'instant' });
+}
+
+function renderControls() {
+  const active = currentPage();
+  controls.hidden = active === 0;
+  let progress = 0;
+
+  if (active === 0) {
+    const total = Math.max(1, waitDuration() + glowDuration() + motionDuration(autoUnfoldMs));
+    if (phase.name === 'cover-wait') progress = phase.elapsed / total;
+    else if (phase.name === 'glow') progress = (waitDuration() + phase.elapsed) / total;
+    else if (phase.name === 'unfold') progress = (waitDuration() + glowDuration() + phase.elapsed) / total;
+    else progress = clamp(window.scrollY / Math.max(1, cardPosition()));
+  } else if (active === 1) {
+    const total = Math.max(1, cardPauseMs + motionDuration(venueRollMs));
+    if (phase.name === 'card-wait') progress = phase.elapsed / total;
+    else if (phase.name === 'roll') progress = (cardPauseMs + phase.elapsed) / total;
+    else if (phase.name === 'seek') progress = clamp(phase.elapsed / Math.max(1, phase.duration));
+    else progress = clamp((window.scrollY - cardPosition()) / Math.max(1, venueDestination() - cardPosition()));
+  } else progress = 1;
+
+  steps.forEach((button, i) => {
+    button.classList.toggle('is-current', i === active);
+    button.classList.toggle('is-complete', i < active || (i === 2 && active === 2));
+    button.style.setProperty('--inv-fill', (i < active ? 1 : i === active ? clamp(progress) : 0) * 100 + '%');
+    if (i === active) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
   });
 
-  try {
-    await light?.finished;
-    // Respect guests who started unfolding the envelope by scrolling.
-    if (Math.abs(window.scrollY - startingScroll) >= 8) return;
-    if (light) {
+  const replay = active === 2 && !playing && ['complete', 'manual'].includes(phase.name);
+  controls.dataset.playback = playing ? 'playing' : replay ? 'replay' : 'paused';
+  playButton.setAttribute('aria-label', playing ? 'Pause automatic playback' : replay ? 'Replay invitation' : 'Resume automatic playback');
+  nextButton.hidden = active === 2;
+  controls.classList.toggle('is-final', active === 2);
+}
+
+function stopPlayback() {
+  playing = false;
+  if (frameId !== null) cancelAnimationFrame(frameId);
+  frameId = null;
+  lastTime = null;
+  renderControls();
+}
+
+function requestTick() {
+  if (ready && playing && frameId === null) frameId = requestAnimationFrame(tick);
+}
+
+function startPlayback() {
+  playing = true;
+  lastTime = null;
+  renderControls();
+  requestTick();
+}
+
+function advancePhase() {
+  switch (phase.name) {
+    case 'cover-wait':
+      setPhase('glow', glowDuration(), { unfoldMs: autoUnfoldMs });
+      break;
+    case 'glow':
+      if (glow) glow.style.opacity = '1';
       seal.classList.add('lit');
-      light.cancel();
+      setPhase('unfold', motionDuration(phase.unfoldMs ?? autoUnfoldMs));
+      break;
+    case 'unfold':
+      scrollImmediately(cardPosition());
+      clearGlow();
+      setPhase('card-wait', cardPauseMs);
+      break;
+    case 'card-wait':
+      fitVenueToScreen();
+      setPhase('roll', motionDuration(venueRollMs));
+      break;
+    case 'roll':
+      fitVenueToScreen();
+      scrollImmediately(venueDestination());
+      setPhase('complete');
+      stopPlayback();
+      break;
+    case 'seek': {
+      const targetPage = phase.targetPage;
+      const resume = phase.resume;
+      if (targetPage === 2) fitVenueToScreen();
+      scrollImmediately(pageDestination(targetPage));
+      clearGlow();
+      if (targetPage === 2) {
+        setPhase('complete');
+        stopPlayback();
+      } else if (resume) {
+        setPhase(targetPage === 0 ? 'cover-wait' : 'card-wait', targetPage === 0 ? waitDuration() : cardPauseMs);
+      } else {
+        setPhase('manual');
+        stopPlayback();
+      }
+      break;
     }
-    await unfoldEnvelope(unfoldMs);
-  } finally {
-    light?.cancel();
-    seal.classList.remove('lit');
-    opening = false;
-    checkVenueScroll();
   }
 }
 
-seal.addEventListener('click', () => openCard(manualUnfoldMs));
-paint();
-window.addEventListener('load', () => {
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  autoOpenTimer = window.setTimeout(() => {
-    if (window.scrollY <= 2) openCard(autoUnfoldMs);
-  }, reduced.matches ? reducedAutoOpenDelayMs : autoOpenDelayMs);
-}, { once: true });
+function tick(now) {
+  frameId = null;
+  if (!playing) return;
+  const delta = lastTime === null ? 0 : Math.min(100, Math.max(0, now - lastTime));
+  lastTime = now;
+  phase.elapsed = Math.min(phase.duration, phase.elapsed + delta);
+  const p = phase.duration ? clamp(phase.elapsed / phase.duration) : 1;
+
+  if (phase.name === 'glow' && glow) {
+    // Match the original gradual wax-seal illumination.
+    const eased = p * p * (3 - 2 * p);
+    const opacity = eased < .52 ? .55 * eased / .52 :
+      eased < .86 ? .55 + .45 * (eased - .52) / .34 : 1;
+    glow.style.opacity = String(opacity);
+  }
+
+  if (phase.name === 'unfold' || phase.name === 'roll' || phase.name === 'seek') {
+    const destination = phase.name === 'unfold' ? cardPosition() :
+      phase.name === 'roll' ? venueDestination() : pageDestination(phase.targetPage);
+    const eased = phase.name === 'unfold' ? p * p * (3 - 2 * p) : (1 - Math.cos(Math.PI * p)) / 2;
+    scrollImmediately(phase.from + (destination - phase.from) * eased);
+    paint();
+  }
+
+  if (p >= 1) advancePhase();
+  renderControls();
+  requestTick();
+}
+
+function seekPage(index, resume = playing) {
+  interacted = true;
+  ready = true;
+  if (index === 2) fitVenueToScreen();
+  clearGlow();
+  setPhase('seek', motionDuration(index === 1 ? manualUnfoldMs : venueRollMs),
+    { targetPage: index, resume });
+  startPlayback();
+}
+
+function resumeFromScroll() {
+  const active = currentPage();
+  if (active === 2 && ['complete', 'manual'].includes(phase.name)) {
+    seekPage(1, true);
+    return;
+  }
+
+  if (phase.name === 'manual' || phase.name === 'complete') {
+    if (active === 0) {
+      if (window.scrollY <= 2) setPhase('cover-wait', waitDuration());
+      else setPhase('unfold', motionDuration(autoUnfoldMs));
+    } else if (Math.abs(window.scrollY - cardPosition()) <= 10) {
+      setPhase('card-wait', cardPauseMs);
+    } else {
+      setPhase('roll', motionDuration(venueRollMs));
+    }
+  }
+  startPlayback();
+}
+
+playButton.addEventListener('click', () => {
+  interacted = true;
+  ready = true;
+  if (playing) stopPlayback();
+  else resumeFromScroll();
+});
+
+steps.forEach((button, index) => button.addEventListener('click', () => seekPage(index, false)));
+nextButton.addEventListener('click', () => {
+  const next = currentPage() + 1;
+  if (next <= 2) seekPage(next, playing);
+});
+
+seal.addEventListener('click', () => {
+  if (currentPage() !== 0) return;
+  interacted = true;
+  ready = true;
+  if (phase.name === 'glow' || phase.name === 'unfold') {
+    startPlayback();
+    return;
+  }
+  setPhase('glow', glowDuration(), { unfoldMs: manualUnfoldMs });
+  startPlayback();
+});
+
+function manualNavigation(event) {
+  if (event.target?.closest?.('.inv-progress')) return;
+  if (event.type === 'wheel' && event.ctrlKey) return;
+  if (event.type === 'keydown' && !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) return;
+  interacted = true;
+  clearGlow();
+  setPhase('manual');
+  stopPlayback();
+}
+
+['wheel', 'touchmove', 'keydown'].forEach(type =>
+  window.addEventListener(type, manualNavigation, { passive: true })
+);
+
+window.addEventListener('scroll', renderControls, { passive: true });
+window.addEventListener('resize', renderControls);
+window.visualViewport?.addEventListener('resize', renderControls);
+
+// Begin only after the page's existing artwork and resources have loaded.
+function initializePlayback() {
+  ready = true;
+  if (!interacted) {
+    scrollImmediately(0);
+    setPhase('cover-wait', waitDuration());
+  }
+  paint();
+  renderControls();
+  requestTick();
+}
+
+if (document.readyState === 'complete') initializePlayback();
+else window.addEventListener('load', initializePlayback, { once: true });

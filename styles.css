@@ -200,7 +200,7 @@ button:focus-visible {
   text-align: center;
 }
 
-.cover > .mast > .caps { top: 25%; }
+.cover > .mast > .caps { top: 11%; }
 
 .cover > .mast > .covernames {
   top: 75%;
@@ -254,9 +254,11 @@ button:focus-visible {
 .pages .ceremony {
   max-width: 52rem;
   margin: auto;
-  min-height: 100vh; /* fallback */
-  min-height: 100lvh;
-  min-height: max(100lvh, var(--venue-layout-height, 0px));
+  height: 100vh;
+  height: 100dvh;
+  height: var(--venue-layout-height, 100dvh);
+  min-height: 0;
+  box-sizing: border-box;
   display: grid;
   align-content: start;
   align-items: start;
@@ -339,7 +341,7 @@ button:focus-visible {
   max-width: 100%;
   margin: .45em auto 0;
   font: 700 clamp(.69rem, 3.35vw, 1.8rem)/1.25 "Lora", Georgia, serif;
-  font-size: 5.1cqi; /* Date and time size */
+  font-size: 6cqi; /* Date and time size */
   letter-spacing: .04em;
   text-transform: uppercase;
   text-align: center;
@@ -377,7 +379,7 @@ button:focus-visible {
 .venue-qr {
   display: grid;
   place-items: center;
-  width: 110px; /* QR code size */
+  width: 140px; /* QR code size */
   max-width: 100%;
   aspect-ratio: 1;
   background: url("assets/paper.webp") repeat;
@@ -526,6 +528,154 @@ button:focus-visible {
   }
 }
 .cover > .mast > p.covernames {
-  top: 80%;
+  top:112%;
   transform: translate(-50%, -50%);
+}
+/* Compact golden invitation playback dock.
+   Add this to the bottom of styles.css, or load it as a separate stylesheet. */
+   .inv-progress {
+    --dock-gold: #99702f;
+    --dock-fill: #b38a43;
+    --dock-bg: rgba(250, 241, 225, .94);
+    position: fixed;
+    z-index: 20;
+    left: 50%;
+    bottom: max(9px, calc(env(safe-area-inset-bottom, 0px) + 5px));
+    transform: translateX(-50%) scale(0.70);
+    transform-origin: center bottom;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: max-content;
+    max-width: calc(100% - 16px);
+    padding: 3px;
+    color: var(--dock-gold);
+    border: 1px solid rgba(172, 129, 57, .42);
+    border-radius: 24px;
+    background: var(--dock-bg);
+    box-shadow: 0 2px 8px rgba(103, 70, 25, .13);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  
+  .inv-progress-track {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    padding: 0 3px;
+  }
+  
+  .inv-progress button {
+    color: inherit;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  .inv-progress .inv-step {
+    width: 24px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    transition: width .25s ease;
+  }
+  
+  .inv-progress .inv-step > span {
+    position: relative;
+    display: block;
+    width: 6px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #d8c6a7;
+    transition: width .25s ease;
+  }
+  
+  .inv-progress .inv-step.is-current { width: 43px; }
+  .inv-progress .inv-step.is-current > span { width: 32px; }
+  .inv-progress .inv-step.is-complete > span { background: var(--dock-fill); }
+  .inv-progress .inv-step.is-current > span::after {
+    content: "";
+    display: block;
+    width: var(--inv-fill, 0%);
+    height: 100%;
+    background: var(--dock-gold);
+    border-radius: inherit;
+  }
+  
+  .inv-progress .inv-play,
+  .inv-progress .inv-next {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+  }
+  
+  .inv-progress .inv-play {
+    border: 1px solid rgba(172, 129, 57, .45);
+    background: rgba(255, 252, 246, .65);
+  }
+  
+  .inv-progress svg { width: 17px; height: 17px; display: block; }
+  .inv-progress .inv-play-icon,
+  .inv-progress .inv-replay-icon,
+  .inv-progress[data-playback="paused"] .inv-pause-icon,
+  .inv-progress[data-playback="replay"] .inv-pause-icon { display: none; }
+  .inv-progress[data-playback="paused"] .inv-play-icon,
+  .inv-progress[data-playback="replay"] .inv-replay-icon { display: inline; }
+  
+  .inv-progress .inv-next[hidden] { display: none; }
+  .inv-progress .inv-next svg {
+    height: 20px;
+    width: 20px;
+    animation: inv-hop 1.5s ease-in-out infinite;
+  }
+  
+  @keyframes inv-hop {
+    0%, 65%, 100% { transform: translateY(0); }
+    30% { transform: translateY(4px); }
+  }
+  
+  .inv-progress button:focus-visible {
+    outline: 2px solid var(--dock-gold);
+    outline-offset: 1px;
+  }
+  
+  @media (hover: hover) {
+    .inv-progress button:hover { background-color: rgba(179, 138, 67, .12); }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .inv-progress .inv-step,
+    .inv-progress .inv-step > span { transition: none; }
+    .inv-progress .inv-next svg { animation: none; }
+  }
+  .inv-progress[hidden] {
+    display: none;
+  }
+  .inv-progress .inv-step[data-page="0"] {
+    display: none;
+  }
+  /* Carousel position on the second page only */
+.inv-progress:not(.is-final) {
+  bottom: max(40px, calc(env(safe-area-inset-bottom, 0px) + 30px));
+}
+/* Move the venue text down */
+.arch .venue-line {
+  transform: translateY(10px);
+}
+
+/* Move the church and QR code down */
+.arch .venue-qr {
+  transform: translateY(10px);
+}
+.arch .venue-blessing,
+.arch .venue-wishes {
+  transform: translateY(10px);
 }

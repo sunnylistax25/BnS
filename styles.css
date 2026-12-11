@@ -345,7 +345,7 @@ button:focus-visible {
   letter-spacing: .04em;
   text-transform: uppercase;
   text-align: center;
-  transform: translateY(-8px); /* Vertical date positioning */
+  transform: translateY(12px); /* Vertical date positioning */
 }
 
 .date-month { grid-area: month; }
@@ -379,7 +379,7 @@ button:focus-visible {
 .venue-qr {
   display: grid;
   place-items: center;
-  width: 140px; /* QR code size */
+  width: 120px; /* QR code size */
   max-width: 100%;
   aspect-ratio: 1;
   background: url("assets/paper.webp") repeat;
@@ -747,10 +747,14 @@ button:focus-visible {
 }
 
 .arch .venue-address #city {
-  font-size: 1em;
+  font-size: .9em;
   font-weight: 600;
   color: #58352F;
   text-decoration: underline;
   white-space: pre-line;
   line-height: 1.4;
+}
+.arch .venue-heading,
+.arch .venue-address {
+  transform: translateY(18px);
 }

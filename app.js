@@ -256,7 +256,11 @@ function renderControls() {
   const replay = active === 2 && !playing && ['complete', 'manual'].includes(phase.name);
   controls.dataset.playback = playing ? 'playing' : replay ? 'replay' : 'paused';
   playButton.setAttribute('aria-label', playing ? 'Pause automatic playback' : replay ? 'Replay invitation' : 'Resume automatic playback');
-  nextButton.hidden = active === 2;
+  nextButton.hidden = false;
+  nextButton.setAttribute(
+  'aria-label',
+  active === 2 ? 'Go to previous page' : 'Go to next page'
+);
   controls.classList.toggle('is-final', active === 2);
 }
 
@@ -392,8 +396,13 @@ playButton.addEventListener('click', () => {
 
 steps.forEach((button, index) => button.addEventListener('click', () => seekPage(index, false)));
 nextButton.addEventListener('click', () => {
-  const next = currentPage() + 1;
-  if (next <= 2) seekPage(next, playing);
+  const active = currentPage();
+
+  if (active === 2) {
+    seekPage(1, false);
+  } else {
+    seekPage(active + 1, playing);
+  }
 });
 
 seal.addEventListener('click', () => {

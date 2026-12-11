@@ -758,3 +758,33 @@ button:focus-visible {
 .arch .venue-address {
   transform: translateY(18px);
 }
+/* Upward jumping arrow on Page 3 */
+.inv-progress.is-final .inv-next svg {
+  transform: rotate(180deg);
+  animation-name: inv-hop-up;
+}
+
+@keyframes inv-hop-up {
+  0%, 65%, 100% {
+    transform: rotate(180deg) translateY(0);
+  }
+
+  30% {
+    transform: rotate(180deg) translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-progress.is-final .inv-next svg {
+    animation: none;
+  }
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 205, 120, 0.15);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 9999;
+}

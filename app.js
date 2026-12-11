@@ -4,7 +4,7 @@ history.scrollRestoration = 'manual';
 const c = window.invitation;
 
 // Timing controls (milliseconds)
-const cardPauseMs = 10000;
+const cardPauseMs = 30000;
 const venueRollMs = 2400;
 const manualUnfoldMs = 2400;
 const autoUnfoldMs = 1800;

@@ -779,12 +779,3 @@ button:focus-visible {
     animation: none;
   }
 }
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: rgba(255, 205, 120, 0.15);
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  z-index: 9999;
-}

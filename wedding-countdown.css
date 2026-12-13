@@ -1,0 +1,89 @@
+.card .forever-countdown {
+  width: min(100%, 20rem);
+  margin: 0 auto;
+  color: #58352F;
+  text-align: center;
+}
+
+.card .forever-countdown h2 {
+  margin: 0 0 .32rem;
+  font-size: clamp(.62rem, 2vw, .72rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.forever-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.2rem, 1.1vw, .4rem);
+}
+
+.forever-countdown-grid > div {
+  display: grid;
+  align-content: center;
+  gap: .12rem;
+  min-width: 0;
+  padding: clamp(.2rem, .55svh, .4rem) .1rem;
+  border: 1px solid #b79356;
+  border-radius: .65rem;
+  background: rgba(255, 249, 236, .83);
+}
+
+.forever-countdown-grid [data-unit] {
+  font-size: clamp(1rem, 3.5vw, 1.5rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+}
+
+.forever-countdown-grid small {
+  font-size: clamp(.52rem, 1.7vw, .62rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* Fit page two to the stage and distribute its three content groups. */
+.stage:has(> .card.has-forever-countdown) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.stage > .card.has-forever-countdown {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+
+.stage > .card.has-forever-countdown > .countdown-card-content {
+  position: absolute;
+  inset: clamp(2.5rem, 12svh, 7rem) 0
+    max(clamp(4.75rem, 13svh, 9rem), calc(env(safe-area-inset-bottom, 0px) + 4.75rem));
+  width: min(86%, 36rem);
+  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-evenly;
+  gap: clamp(.5rem, 1.5svh, 1rem);
+  translate: none;
+  transform: none;
+  transform-origin: top center;
+  scale: var(--countdown-content-scale, 1);
+}
+
+.card.has-forever-countdown > .countdown-card-content > * {
+  flex: none;
+  margin-block: 0;
+}
+
+.card.has-forever-countdown > .countdown-card-content.is-countdown-tight {
+  justify-content: flex-start;
+}
+
+/* Give the names their own space between the two text blocks. */
+.card.has-forever-countdown .wedding-details .embossed-art {
+  margin-block: clamp(.45rem, 2.65svh, 1.1rem);
+}

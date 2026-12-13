@@ -382,7 +382,8 @@ button:focus-visible {
   width: 120px; /* QR code size */
   max-width: 100%;
   aspect-ratio: 1;
-  background: url("assets/paper.webp") repeat;
+  background: transparent;
+  /* background:url("assets/paper.webp") repeat; */
   color: #66513a;
   font-size: .8rem;
 }
@@ -778,4 +779,15 @@ button:focus-visible {
   .inv-progress.is-final .inv-next svg {
     animation: none;
   }
+}
+.wedding-names #name1,
+.wedding-names #name2 {
+    word-spacing: 0.25em;
+}
+/* Page 3 — venue and arch */
+.ceremony {
+  background-image: url("assets/paper.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }

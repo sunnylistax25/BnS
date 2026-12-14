@@ -137,7 +137,7 @@ button:focus-visible {
   height: auto;
   margin-inline: auto;
   clip-path: inset(40% 42% 39% 42%);
-  filter: sepia(.22) saturate(1.55) contrast(1.08)
+  filter: sepia(.22) saturate(.8) contrast(1.08)
     drop-shadow(.75px 0 0 rgba(151, 106, 43, .65))
     drop-shadow(-.75px 0 0 rgba(151, 106, 43, .65));
 }

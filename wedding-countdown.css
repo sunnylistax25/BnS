@@ -28,7 +28,7 @@
   padding: clamp(.2rem, .55svh, .4rem) .1rem;
   border: 1px solid #b79356;
   border-radius: .65rem;
-  background: rgba(255, 249, 236, .83);
+  background: transparent;
 }
 
 .forever-countdown-grid [data-unit] {

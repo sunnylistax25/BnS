@@ -791,3 +791,19 @@ button:focus-visible {
   background-position: center;
   background-repeat: no-repeat;
 }
+.stage > .card .embossed-art > img {
+  filter: sepia(0.22) saturate(1.55) contrast(1.08);
+}
+.arch .wedding-date .date-weekday,
+.arch .wedding-date .date-time {
+  border-block-color: currentColor;
+}
+.intro .card > .wedding-details {
+  opacity: 0;
+}
+@media (min-width: 49rem) {
+  body,
+  .intro .stage {
+    background: #f7ead5;
+  }
+}

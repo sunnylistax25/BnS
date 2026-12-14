@@ -17,18 +17,32 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="1200">
   <title>The Wedding Invitation</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&amp;display=swap">
+  <link rel="preload" as="image" href="assets/side.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/top.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/bottom.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/seal.webp" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="wedding-countdown.css">
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&amp;display=swap"
+        media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&amp;display=swap">
+    <style>
+      .intro { height: auto; }
+      .stage[data-envelope-loading] { position: relative; }
+      .stage[data-envelope-loading] > .card { visibility: visible; }
+      .stage[data-envelope-loading] .wedding-details { opacity: 1; }
+    </style>
+  </noscript>
   <script defer src="invitation.js"></script>
   <script defer src="app.js"></script>
- <link rel="stylesheet" href="wedding-countdown.css">
-<script defer src="wedding-countdown.js"></script>
-<script defer src="wedding-butterflies.js"></script>
+  <script defer src="wedding-countdown.js"></script>
 </head>
 <body>
 <main>
 <section class="intro" id="intro" aria-label="Wedding invitation">
-<div class="stage">
+<div class="stage" data-envelope-loading>
   <article class="card">
     <div class="wedding-details">
       <blockquote class="wedding-verse">
@@ -53,7 +67,7 @@
         </p>
 
         <h1 class="wedding-names embossed-art">
-          <img src="assets/embossed-names.webp"
+          <img src="assets/embossed-names.webp" width="2048" height="768" fetchpriority="low"
                alt="Bonny Tom Mathew and Serin Sebastian">
         </h1>
 
@@ -65,14 +79,14 @@
     </div>
   </article>
 <div class="envelope" aria-hidden="true">
-  <img class="flap side left" src="assets/side.webp" alt="">
-  <div class="flap side right"><img src="assets/side.webp" alt=""></div>
-  <img class="flap bottom" src="assets/bottom.webp" alt="">
-  <img class="flap top" src="assets/top.webp" alt="">
+  <img class="flap side left" src="assets/side.webp" fetchpriority="high" alt="">
+  <div class="flap side right"><img src="assets/side.webp" fetchpriority="high" alt=""></div>
+  <img class="flap bottom" src="assets/bottom.webp" fetchpriority="high" alt="">
+  <img class="flap top" src="assets/top.webp" fetchpriority="high" alt="">
 </div>
 <div class="cover">
   <div class="mast"><p class="caps">The wedding of</p><p class="covernames pair"></p></div>
-  <button class="seal" aria-label="Open the invitation"><img src="assets/seal.webp" alt="">
+  <button class="seal" type="button" aria-label="Open the invitation"><img src="assets/seal.webp" width="1254" height="1254" fetchpriority="high" alt="">
     <svg class="seal-flower" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
       <defs>
         <filter id="gold-wax" color-interpolation-filters="sRGB">
@@ -94,7 +108,7 @@
 <div class="pages">
 <section class="ceremony">
   <div class="arch">
-    <img src="assets/arch.webp" alt="">
+    <img src="assets/arch.webp" fetchpriority="low" alt="">
     <div class="arch-details">
       <time class="wedding-date" datetime="2027-01-30T11:00"
             aria-label="Saturday, January 30, 2027 at 11 AM">
@@ -104,24 +118,17 @@
         <span class="date-year" data-date-part="year" aria-hidden="true">2027</span>
         <span class="date-time" data-date-part="time" aria-hidden="true">At 11 AM</span>
       </time>
-      <h3 class="place venue-heading"></h3>
+      <h3 class="place venue-heading">Venue:</h3>
 
         <p class="venue-address">
           <a id="city"
             href="https://www.google.com/maps?q=9.4914877,76.5712935"
             target="_blank"
-            rel="noopener noreferrer">
-          </a>
+            rel="noopener noreferrer">St. Adai’s Jacobite Syrian Orthodox Church, Nalunnakkal</a>
         </p>
-      <!-- <h3 class="place"></h3>
-      <p>
-        <a id="city"
-       href="https://www.google.com/maps/place/St.+Adai's+Jacobite+Syrian+Orthodox+Church,+Nalunnakkal/@9.4914877,76.5687186,915m/data=!3m2!1e3!4b1!4m6!3m5!1s0x3b062f3d88fd7d59:0x14ecec730b0c19fb!8m2!3d9.4914877!4d76.5712935!16s%2Fg%2F1td0lfsm?entry=ttu&amp;g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D"
-           target="_blank"
-           rel="noopener noreferrer"></a>
-      </p> -->
       <div class="venue-qr">
-        <img src="assets/venue-qr-transparent.png" alt="Scan for directions to the wedding venue">
+        <img src="assets/venue-qr-transparent.png" width="1266" height="1243"
+             fetchpriority="low" alt="Scan for directions to the wedding venue">
       </div>
       <blockquote class="venue-blessing">
         <img class="venue-flourish"

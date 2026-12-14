@@ -98,7 +98,6 @@ function schedule() {
 }
 addEventListener('scroll', schedule, { passive: true });
 addEventListener('resize', schedule);
-addEventListener('load', schedule);
 reduced.addEventListener('change', schedule);
 
 // 3. Responsive venue fit
@@ -229,15 +228,11 @@ function scrollImmediately(top) {
 function renderControls() {
   const active = currentPage();
   controls.hidden = active === 0;
+  if (active === 0) return;
+
   let progress = 0;
 
-  if (active === 0) {
-    const total = Math.max(1, waitDuration() + glowDuration() + motionDuration(autoUnfoldMs));
-    if (phase.name === 'cover-wait') progress = phase.elapsed / total;
-    else if (phase.name === 'glow') progress = (waitDuration() + phase.elapsed) / total;
-    else if (phase.name === 'unfold') progress = (waitDuration() + glowDuration() + phase.elapsed) / total;
-    else progress = clamp(window.scrollY / Math.max(1, cardPosition()));
-  } else if (active === 1) {
+  if (active === 1) {
     const total = Math.max(1, cardPauseMs + motionDuration(venueRollMs));
     if (phase.name === 'card-wait') progress = phase.elapsed / total;
     else if (phase.name === 'roll') progress = (cardPauseMs + phase.elapsed) / total;
@@ -257,10 +252,7 @@ function renderControls() {
   controls.dataset.playback = playing ? 'playing' : replay ? 'replay' : 'paused';
   playButton.setAttribute('aria-label', playing ? 'Pause automatic playback' : replay ? 'Replay invitation' : 'Resume automatic playback');
   nextButton.hidden = false;
-  nextButton.setAttribute(
-  'aria-label',
-  active === 2 ? 'Go to previous page' : 'Go to next page'
-);
+  nextButton.setAttribute('aria-label', active === 2 ? 'Go to previous page' : 'Go to next page');
   controls.classList.toggle('is-final', active === 2);
 }
 
@@ -435,17 +427,39 @@ window.addEventListener('scroll', renderControls, { passive: true });
 window.addEventListener('resize', renderControls);
 window.visualViewport?.addEventListener('resize', renderControls);
 
-// Begin only after the page's existing artwork and resources have loaded.
-function initializePlayback() {
+function waitForImage(image) {
+  if (typeof image.decode === 'function') return image.decode();
+  return new Promise((resolve, reject) => {
+    if (image.complete) {
+      if (image.naturalWidth) resolve();
+      else reject(new Error('Envelope image failed to load'));
+      return;
+    }
+    image.addEventListener('load', resolve, { once: true });
+    image.addEventListener('error', reject, { once: true });
+  });
+}
+
+// Every visible cover layer must be ready before the first envelope frame.
+async function initializePlayback() {
+  try {
+    await Promise.all(all('.envelope img, .seal > img').map(waitForImage));
+  } catch {
+    // Guests can still read the invitation when a cover image is unavailable.
+    intro.setAttribute('data-envelope-unavailable', '');
+    setPhase('manual');
+    stopPlayback();
+  }
+
   ready = true;
-  if (!interacted) {
+  if (!interacted && playing) {
     scrollImmediately(0);
     setPhase('cover-wait', waitDuration());
   }
   paint();
+  stage.removeAttribute('data-envelope-loading');
   renderControls();
   requestTick();
 }
 
-if (document.readyState === 'complete') initializePlayback();
-else window.addEventListener('load', initializePlayback, { once: true });
+initializePlayback();

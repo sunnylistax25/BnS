@@ -766,3 +766,14 @@ button:focus-visible {
     background: #f7ead5;
   }
 }
+@media (min-width: 1024px) {
+  .card .wedding-verse {
+    transform: translateY(-30px);
+  }
+
+  .card .wedding-copy > .wedding-blessing,
+  .card .wedding-copy > .wedding-blessing + .wedding-family,
+  .card .wedding-copy > .wedding-wording {
+    transform: translateY(-25px);
+  }
+}
